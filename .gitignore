@@ -1,0 +1,7 @@
+.env
+.vercel
+.hallmark/
+__pycache__/
+*.pyc
+
+.vercel
