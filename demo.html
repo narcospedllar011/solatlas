@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>SolAtlas Demo Walkthrough: Solana Liquidity Survival &amp; Data-Story Studio</title>
+  <meta name="description" content="Walkthrough video of SolAtlas by Meridian Labs: live Solana DEX launchpad survival cohorts, CoinGecko sector rotation radar, weekly research note, and wallet narrative studio." />
+  <meta property="og:title" content="SolAtlas Walkthrough Video by Meridian Labs" />
+  <meta property="og:type" content="video.other" />
+  <meta property="og:video" content="/videos/solatlas-demo.mp4" />
+  <meta property="og:video:type" content="video/mp4" />
+  <meta property="og:video:width" content="1920" />
+  <meta property="og:video:height" content="1080" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand-block">
+        <a href="./" class="wordmark">SolAtlas</a>
+        <span class="brand-sub">Live Product Walkthrough by Meridian Labs (Track 4B: Analytics, Data &amp; Media)</span>
+      </div>
+      <div class="masthead-telemetry">
+        <a class="btn btn--primary" href="./">Open Interactive Studio</a>
+        <a class="btn" href="./videos/solatlas-demo.mp4" download="solatlas-demo.mp4">Download MP4 (1080p)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="container">
+      <div class="sheet">
+        <div class="sheet-header">
+          <div>
+            <h2>SolAtlas Live Interaction Walkthrough (1080p H.264)</h2>
+            <p class="sheet-subtitle">
+              Real-time browser walkthrough querying CoinGecko REST, GeckoTerminal Onchain Solana pools, and Solana Mainnet JSON-RPC with zero mocked figures.
+            </p>
+          </div>
+          <div class="toolbar-row" role="group" aria-label="Jump to video chapter">
+            <button type="button" class="preset-btn" data-seek="0">0:00 Cohort survival</button>
+            <button type="button" class="preset-btn" data-seek="10">0:10 Token &amp; age drilldown</button>
+            <button type="button" class="preset-btn" data-seek="19">0:19 Narrative rotation &amp; note</button>
+            <button type="button" class="preset-btn" data-seek="28">0:28 Wallet story &amp; embed kit</button>
+          </div>
+        </div>
+
+        <video
+          id="walkthroughPlayer"
+          controls
+          playsinline
+          preload="metadata"
+          poster="./screenshots/hero_cohort_survival.png"
+          style="width: 100%; border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-ink);"
+        >
+          <source src="./videos/solatlas-demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video. Download the MP4 directly above.
+        </video>
+      </div>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <div class="container colophon-grid">
+      <div><strong>SolAtlas</strong> by <strong>Meridian Labs</strong> (MIT License, December 2026).</div>
+      <div class="colophon-links">
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data powered by CoinGecko API</a>
+        <a href="./">Launch Live App</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-seek]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const v = document.getElementById("walkthroughPlayer");
+        if (v) {
+          v.currentTime = Number(btn.getAttribute("data-seek") || 0);
+          v.play().catch(() => {});
+        }
+      });
+    });
+  </script>
+</body>
+</html>
