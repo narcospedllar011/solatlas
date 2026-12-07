@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>SolAtlas: Solana Liquidity Survival, Sector Rotation &amp; Data-Story Studio</title>
+  <meta name="description" content="Live Solana launchpad liquidity survival study, narrative sector rotation radar, on-chain mint revocation audit, and embeddable research note studio by Meridian Labs, powered by CoinGecko API and Solana Mainnet RPC." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand-block">
+        <a href="./" class="wordmark" aria-label="SolAtlas home">SolAtlas</a>
+        <span class="brand-sub">Solana Market Intelligence &amp; Data-Story Studio by Meridian Labs</span>
+      </div>
+      <div class="masthead-telemetry">
+        <div class="telemetry-pair">
+          <span>Solana slot</span>
+          <span id="liveSlotVal" class="num">Syncing</span>
+        </div>
+        <div class="telemetry-pair">
+          <span>SOL spot</span>
+          <span id="liveSolPriceVal" class="num">Syncing</span>
+        </div>
+        <a class="cg-attribution" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+          Data powered by CoinGecko API
+        </a>
+        <button type="button" id="connectWalletTopBtn" class="btn">Connect Solana Wallet</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="Research studio sections">
+    <div class="container nav-strip-inner">
+      <div class="tab-list" role="tablist" aria-label="Analytical views">
+        <button type="button" role="tab" id="tabBtnCohort" class="tab-btn" aria-selected="true" aria-controls="panelCohort" data-tab="cohort">
+          1. Launchpad &amp; DEX Survival Cohort
+        </button>
+        <button type="button" role="tab" id="tabBtnRotation" class="tab-btn" aria-selected="false" aria-controls="panelRotation" data-tab="rotation">
+          2. Narrative Rotation &amp; Weekly Note
+        </button>
+        <button type="button" role="tab" id="tabBtnWallet" class="tab-btn" aria-selected="false" aria-controls="panelWallet" data-tab="wallet">
+          3. Wallet Story &amp; Writer Embed Kit
+        </button>
+      </div>
+
+      <details id="apiConfigDetails" class="config-details">
+        <summary>Data sources &amp; optional API key</summary>
+      </details>
+    </div>
+  </nav>
+
+  <section id="configDrawer" class="config-drawer" hidden aria-label="Endpoint configuration">
+    <form class="container config-grid" id="configForm">
+      <div class="field-group field-group--grow">
+        <label class="field-label" for="cgApiKeyInput">Optional CoinGecko Demo or Analyst API key (session memory only)</label>
+        <input id="cgApiKeyInput" name="cgApiKey" type="password" autocomplete="off" class="input-ctrl input-ctrl--mono" placeholder="CG-xxxx (leave blank for public CoinGecko &amp; GeckoTerminal)" />
+        <span class="field-help">Zero keys required by default; stored only in browser memory for this tab.</span>
+      </div>
+      <div class="field-group field-group--grow">
+        <label class="field-label" for="solanaRpcInput">Solana Mainnet JSON-RPC endpoint</label>
+        <input id="solanaRpcInput" name="solanaRpc" type="url" autocomplete="url" class="input-ctrl input-ctrl--mono" value="https://solana-rpc.publicnode.com" />
+        <span class="field-help">Batch-verifies SPL Token &amp; Token-2022 mint/freeze revocation via getMultipleAccounts.</span>
+      </div>
+      <div class="field-group">
+        <button type="button" id="applyConfigBtn" class="btn">Apply &amp; reload feeds</button>
+        <span class="field-help">Automatic Mainnet RPC failover active.</span>
+      </div>
+    </form>
+  </section>
+
+  <main class="workspace">
+    <div class="container">
+      <div id="statusBanner" class="status-bar" role="status" aria-live="polite" hidden>
+        <span id="statusText">Synchronizing live CoinGecko, GeckoTerminal, and Solana Mainnet RPC cohorts…</span>
+        <span id="statusTimestamp" class="num"></span>
+      </div>
+
+      <section class="edition-banner">
+        <div>
+          <h1 id="editionHeadline">Where Solana Liquidity Survives After Launch</h1>
+          <p id="editionLead" class="edition-lead">
+            Live cross-audit of newly created, trending, and seasoned Solana DEX pools against Mainnet SPL mint authorities and CoinGecko sector capital flows.
+          </p>
+        </div>
+        <div class="edition-actions">
+          <button type="button" id="refreshAllBtn" class="btn btn--primary">Refresh live study</button>
+          <button type="button" id="quickExportMdBtn" class="btn">Copy Markdown briefing</button>
+          <button type="button" id="quickDownloadPngBtn" class="btn">Download chart PNG</button>
+        </div>
+      </section>
+
+      <section class="stat-spine" aria-label="Headline cohort findings">
+        <div class="stat-cell">
+          <span class="stat-label">Live Solana pools audited</span>
+          <span id="statPoolsCount" class="stat-figure">…</span>
+          <span id="statPoolsSub" class="stat-note">New, trending &amp; top reserve cohorts</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">On-chain immutable mint rate</span>
+          <span id="statImmutableRate" class="stat-figure">…</span>
+          <span id="statImmutableSub" class="stat-note">Both mint &amp; freeze authorities revoked</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Seasoned 30d+ vs &lt;24h median depth</span>
+          <span id="statDepthMultiple" class="stat-figure">…</span>
+          <span id="statDepthSub" class="stat-note">Median reserve retention across age</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Leading 7-day Solana narrative</span>
+          <span id="statLeadingSector" class="stat-figure">…</span>
+          <span id="statLeadingSub" class="stat-note">Cap-weighted 7d CoinGecko rotation</span>
+        </div>
+      </section>
+
+      <!-- PANEL 1: SOLANA DEX & LAUNCHPAD SURVIVAL COHORT STUDY -->
+      <section id="panelCohort" role="tabpanel" aria-labelledby="tabBtnCohort">
+        <div class="sheet">
+          <div class="sheet-header">
+            <div>
+              <h2 id="cohortChartHeading">Solana DEX &amp; Launchpad Liquidity Survival by Venue</h2>
+              <p id="cohortChartTakeaway" class="sheet-subtitle">
+                Comparing live USD reserve depth, 24-hour volume-to-reserve turnover, and Mainnet mint revocation across Raydium, Meteora, Orca, and PumpSwap.
+              </p>
+            </div>
+            <div class="toolbar-row hide-in-embed" role="group" aria-label="Cohort chart grouping">
+              <button type="button" class="preset-btn" id="lensVenueBtn" aria-pressed="true">Group by DEX venue</button>
+              <button type="button" class="preset-btn" id="lensAgeBtn" aria-pressed="false">Group by pool age</button>
+            </div>
+          </div>
+
+          <div id="cohortChartRegion" class="chart-stage">
+            <div class="region-state">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <span>Querying live GeckoTerminal Solana pools and Mainnet SPL mint accounts…</span>
+            </div>
+          </div>
+
+          <div class="chart-caption">
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch swatch--accent"></span>Total cohort reserve depth (USD, baseline 0)</span>
+              <span class="legend-item"><span class="swatch"></span>Immutable mint &amp; freeze share (%)</span>
+              <span class="legend-item"><span class="swatch swatch--muted"></span>24h volume / reserve velocity</span>
+            </div>
+            <span id="cohortSourceNote">Sources: GeckoTerminal /networks/solana/(new_pools, trending_pools, pools) + Solana RPC getMultipleAccounts</span>
+          </div>
+
+          <div class="embed-colophon">
+            <span>SolAtlas live embed by Meridian Labs</span>
+            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data powered by CoinGecko API &amp; Solana Mainnet RPC</a>
+          </div>
+        </div>
+
+        <div class="sheet hide-in-embed">
+          <div class="sheet-header">
+            <div>
+              <h2>Token &amp; Pool Survival Drilldown</h2>
+              <p class="sheet-subtitle">
+                Select any row from the live cohort ledger below or inspect any Solana SPL token mint to chart its 7-day 4h OHLCV curve and volume-ranked pools.
+              </p>
+            </div>
+            <div class="toolbar-row" role="group" aria-label="Filter cohort table by venue">
+              <button type="button" class="preset-btn venue-filter-btn" data-venue="all" aria-pressed="true">All venues</button>
+              <button type="button" class="preset-btn venue-filter-btn" data-venue="Raydium" aria-pressed="false">Raydium</button>
+              <button type="button" class="preset-btn venue-filter-btn" data-venue="Meteora" aria-pressed="false">Meteora</button>
+              <button type="button" class="preset-btn venue-filter-btn" data-venue="Orca" aria-pressed="false">Orca</button>
+              <button type="button" class="preset-btn venue-filter-btn" data-venue="PumpSwap" aria-pressed="false">PumpSwap</button>
+            </div>
+          </div>
+
+          <form id="tokenDrillForm" class="query-bar">
+            <div class="field-group field-group--grow">
+              <label class="field-label" for="tokenMintInput">Inspect any Solana SPL token mint address</label>
+              <input id="tokenMintInput" name="mint" type="text" spellcheck="false" autocomplete="off" class="input-ctrl input-ctrl--mono" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" placeholder="Paste Solana SPL mint address…" required />
+              <span class="field-help">Sorts active Solana pools by 24h USD volume descending, with reserve depth tie-break.</span>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Execute audit</span>
+              <button type="submit" id="inspectMintBtn" class="btn">Audit token &amp; 7d OHLCV</button>
+              <span class="field-help">Live RPC + GeckoTerminal</span>
+            </div>
+          </form>
+
+          <div class="preset-strip" role="group" aria-label="Sample Solana mints">
+            <span class="preset-strip-label">Benchmarks:</span>
+            <button type="button" class="preset-btn mint-preset" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP (DEX router)</button>
+            <button type="button" class="preset-btn mint-preset" data-mint="4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R">RAY (AMM liquidity)</button>
+            <button type="button" class="preset-btn mint-preset" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK (Seasoned meme)</button>
+            <button type="button" class="preset-btn mint-preset" data-mint="HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3">PYTH (Oracle network)</button>
+            <button type="button" class="preset-btn mint-preset" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC (Regulated issuer)</button>
+          </div>
+
+          <div class="split-grid">
+            <div>
+              <div class="table-scroll">
+                <table class="almanac-table" aria-label="Volume-ranked live Solana DEX cohort pools">
+                  <thead>
+                    <tr>
+                      <th>Pool &amp; venue</th>
+                      <th>Age cohort</th>
+                      <th class="num-head">Reserve (USD)</th>
+                      <th class="num-head">24h volume</th>
+                      <th class="num-head">Turnover</th>
+                      <th>On-chain mint audit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cohortTableBody">
+                    <tr>
+                      <td colspan="6">Loading live Solana DEX survival cohort…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="split-col-rule" id="tokenSpotlightPane">
+              <h3 id="spotlightTitle">Selected Token &amp; Pool Trajectory</h3>
+              <p id="spotlightVerdict" class="sheet-subtitle">Loading live SPL mint state and 7-day 4-hour pool candles…</p>
+              <div id="ohlcvChartRegion" class="chart-stage">
+                <div class="region-state">Fetching 7-day 4h OHLCV series…</div>
+              </div>
+              <dl id="spotlightSpecs" class="spec-dl"></dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: NARRATIVE ROTATION RADAR & WEEKLY ANALYST NOTE -->
+      <section id="panelRotation" role="tabpanel" aria-labelledby="tabBtnRotation" hidden>
+        <div class="sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>Solana Sub-Sector Narrative Rotation Radar</h2>
+              <p id="rotationSubtitle" class="sheet-subtitle">
+                Tracking capital concentration, 24-hour volume share vs. market-cap weight, and 7-day relative momentum across five native Solana sectors (excluding multichain fiat stables and BTC wrappers).
+              </p>
+            </div>
+            <div class="toolbar-row hide-in-embed">
+              <button type="button" id="regenNoteBtn" class="btn btn--primary">Refresh sector radar</button>
+            </div>
+          </div>
+
+          <div id="rotationChartRegion" class="chart-stage">
+            <div class="region-state">Computing live CoinGecko Solana sub-sector rotation…</div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="almanac-table" aria-label="Solana sub-sector capital rotation matrix">
+              <thead>
+                <tr>
+                  <th>Solana sub-sector</th>
+                  <th>Tracked leaders</th>
+                  <th class="num-head">Market cap</th>
+                  <th class="num-head">MCap share</th>
+                  <th class="num-head">24h vol share</th>
+                  <th class="num-head">Cap-wtd 24h</th>
+                  <th class="num-head">Cap-wtd 7d</th>
+                  <th>Flow regime</th>
+                </tr>
+              </thead>
+              <tbody id="sectorTableBody">
+                <tr>
+                  <td colspan="8">Loading live CoinGecko Solana ecosystem markets…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="embed-colophon">
+            <span>SolAtlas Sector Rotation Radar by Meridian Labs</span>
+            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data powered by CoinGecko API</a>
+          </div>
+        </div>
+
+        <article class="sheet hide-in-embed" aria-label="Auto-written weekly research note">
+          <div class="sheet-header">
+            <div>
+              <h2 id="weeklyNoteTitle">Meridian Labs Weekly Solana Liquidity &amp; Narrative Note</h2>
+              <p id="weeklyNoteDateline" class="sheet-subtitle">Every figure below is bound directly to a live CoinGecko, GeckoTerminal, or Solana Mainnet RPC payload.</p>
+            </div>
+            <div class="toolbar-row">
+              <button type="button" id="copyNoteMdBtn" class="btn">Copy Substack Markdown</button>
+              <button type="button" id="downloadNoteMdBtn" class="btn">Download .md issue</button>
+            </div>
+          </div>
+
+          <div class="research-article">
+            <div id="weeklyNoteBody" class="article-prose">
+              <p>Synthesizing citation-verified weekly research note from live Solana market and on-chain cohort telemetry…</p>
+            </div>
+            <aside class="article-sidebar" aria-label="Constituent movers">
+              <h3>7-day Solana Benchmark Movers</h3>
+              <p class="sheet-subtitle">Live 7-day sparklines and volume velocity from CoinGecko markets.</p>
+              <div id="moversList"></div>
+            </aside>
+          </div>
+        </article>
+      </section>
+
+      <!-- PANEL 3: WALLET NARRATIVE STORY + WRITER EMBED & EXPORT KIT -->
+      <section id="panelWallet" role="tabpanel" aria-labelledby="tabBtnWallet" hidden>
+        <div class="sheet">
+          <div class="sheet-header">
+            <div>
+              <h2>Solana Wallet Narrative &amp; Liquidity Quality Story</h2>
+              <p class="sheet-subtitle">
+                Derives Associated Token Accounts client-side via Ed25519 PDA math, reads live Mainnet balances, and grades portfolio narrative tilt and 1% DEX exit capacity.
+              </p>
+            </div>
+          </div>
+
+          <form id="walletStoryForm" class="query-bar">
+            <div class="field-group field-group--grow">
+              <label class="field-label" for="walletAddrInput">Solana wallet public key (or connect Phantom / Solflare)</label>
+              <input id="walletAddrInput" name="wallet" type="text" spellcheck="false" autocomplete="off" class="input-ctrl input-ctrl--mono" value="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" placeholder="Paste any Solana Mainnet wallet address…" required />
+              <span class="field-help">Zero private keys requested; derives 16 SPL ATAs deterministically in browser WebCrypto.</span>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Generate report</span>
+              <button type="submit" id="runWalletStoryBtn" class="btn btn--primary">Analyze wallet story</button>
+              <span class="field-help">Live RPC + CoinGecko</span>
+            </div>
+          </form>
+
+          <div class="preset-strip" role="group" aria-label="Live Mainnet sample wallets">
+            <span class="preset-strip-label">Live Mainnet presets:</span>
+            <button type="button" class="preset-btn wallet-preset" data-wallet="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9">Ecosystem liquidity desk</button>
+            <button type="button" class="preset-btn wallet-preset" data-wallet="AVzP2GeRmqGphJsMxWoqjpUifPpCret7LqWhD8NWQK49">Active DeFi participant</button>
+            <button type="button" class="preset-btn wallet-preset" data-wallet="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM">Institutional SOL reserve</button>
+          </div>
+
+          <div id="walletStoryOutput" class="split-grid split-grid--wallet">
+            <div>
+              <h3 id="walletArchetypeHead">Wallet Narrative Thesis</h3>
+              <p id="walletNarrativeProse" class="sheet-subtitle">Select a preset or enter any Solana address to generate its live narrative and liquidity quality profile.</p>
+              <dl id="walletSummarySpecs" class="spec-dl"></dl>
+            </div>
+            <div class="split-col-rule">
+              <h3>On-Chain Holdings &amp; DEX Exit Quality</h3>
+              <div class="table-scroll">
+                <table class="almanac-table" aria-label="Live Solana wallet SPL holdings">
+                  <thead>
+                    <tr>
+                      <th>Asset &amp; sector</th>
+                      <th class="num-head">On-chain balance</th>
+                      <th class="num-head">USD value</th>
+                      <th class="num-head">Weight</th>
+                      <th class="num-head">24h chg</th>
+                    </tr>
+                  </thead>
+                  <tbody id="walletHoldingsBody">
+                    <tr>
+                      <td colspan="5">Ready to scan live Solana Mainnet ATAs.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="well">
+          <div class="sheet-header">
+            <div>
+              <h2>Writer Embed, Newsletter &amp; Media Card Kit</h2>
+              <p class="sheet-subtitle">
+                Built for Solana researchers, Substack authors, and media desks: embed live SolAtlas charts via iframe or export crisp Retina graphics and cited Markdown.
+              </p>
+            </div>
+            <div class="toolbar-row" role="group" aria-label="Select embed target view">
+              <button type="button" class="preset-btn embed-target-btn" data-embed="cohort" aria-pressed="true">Embed cohort chart</button>
+              <button type="button" class="preset-btn embed-target-btn" data-embed="rotation" aria-pressed="false">Embed sector radar</button>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div>
+              <h3>Live Iframe Embed Snippet</h3>
+              <p class="sheet-subtitle">Paste into Substack custom HTML, Ghost, Notion, or any research portal. Loads directly in compact data-story mode.</p>
+              <div class="ink-code-band">
+                <pre id="embedCodePre"></pre>
+              </div>
+              <div class="toolbar-row" style="margin-top: var(--space-sm);">
+                <button type="button" id="copyEmbedBtn" class="btn">Copy iframe snippet</button>
+                <button type="button" id="copyShareUrlBtn" class="btn">Copy deep-link URL</button>
+              </div>
+            </div>
+
+            <div class="split-col-rule">
+              <h3>High-Resolution Chart Card &amp; Issue Exports</h3>
+              <p class="sheet-subtitle">Export publication-grade vector SVG or 2400x1350 Retina PNG cards with CoinGecko and Solana Mainnet citations baked in.</p>
+              <dl class="spec-dl">
+                <div class="spec-row">
+                  <dt>Retina social &amp; deck card (2400x1350 PNG)</dt>
+                  <dd><button type="button" id="exportRetinaPngBtn" class="btn">Download Retina PNG</button></dd>
+                </div>
+                <div class="spec-row">
+                  <dt>Editable vector chart sheet (SVG)</dt>
+                  <dd><button type="button" id="exportSvgBtn" class="btn">Download vector SVG</button></dd>
+                </div>
+                <div class="spec-row">
+                  <dt>Cited weekly newsletter draft (Markdown)</dt>
+                  <dd><button type="button" id="exportNewsletterBtn" class="btn">Download .md issue</button></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <div class="container colophon-grid">
+      <div>
+        <strong>SolAtlas</strong> by <strong>Meridian Labs</strong>. Open-source Solana market research &amp; embeddable data-story studio (MIT License, December 2026).
+      </div>
+      <div class="colophon-links">
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Market &amp; DEX pool data powered by CoinGecko API</a>
+        <a href="https://www.geckoterminal.com/solana/pools" target="_blank" rel="noopener noreferrer">GeckoTerminal Onchain</a>
+        <a href="https://solana.com" target="_blank" rel="noopener noreferrer">Solana Mainnet JSON-RPC</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
